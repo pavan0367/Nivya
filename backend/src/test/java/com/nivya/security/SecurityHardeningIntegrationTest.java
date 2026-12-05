@@ -546,4 +546,58 @@ class SecurityHardeningIntegrationTest {
                 .andExpect(header().exists("Strict-Transport-Security"))
                 .andExpect(header().exists("Referrer-Policy"));
     }
+
+    // =========================================================================
+    // INVARIANT 12: ACTUATOR SECURITY HARDENING
+    // =========================================================================
+
+    @Test
+    @DisplayName("Invariant 12: Health probes remain public while sensitive Actuator endpoints require ADMIN")
+    void actuatorSecurityHardening() throws Exception {
+        // Public health endpoints remain accessible without authentication
+        mockMvc.perform(get("/api/v1/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("UP"));
+
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.details").doesNotExist());
+
+        mockMvc.perform(get("/actuator/health/liveness"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+
+        mockMvc.perform(get("/actuator/health/readiness"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+
+        // Non-health actuator endpoints reject unauthenticated requests with 401
+        mockMvc.perform(get("/actuator/metrics"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/actuator/env"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/actuator/beans"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/actuator/mappings"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/actuator/heapdump"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/actuator/info"))
+                .andExpect(status().isUnauthorized());
+
+        // Non-admin authenticated users receive 403 Forbidden on non-health actuator endpoints
+        mockMvc.perform(get("/actuator/metrics")
+                        .header("Authorization", "Bearer " + parentAToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/actuator/metrics")
+                        .header("Authorization", "Bearer " + child1Token))
+                .andExpect(status().isForbidden());
+    }
 }

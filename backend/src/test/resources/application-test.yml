@@ -32,6 +32,11 @@ nivya:
     verification-required: false
     provider: SIMULATION
 
+management:
+  health:
+    redis:
+      enabled: false
+
 logging:
   level:
     root: WARN

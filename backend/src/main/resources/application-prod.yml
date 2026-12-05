@@ -21,3 +21,15 @@ logging:
     com.nivya: INFO
     org.springframework.security: WARN
     org.hibernate: ERROR
+
+# Actuator Endpoints - Expose only health probes in production
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true

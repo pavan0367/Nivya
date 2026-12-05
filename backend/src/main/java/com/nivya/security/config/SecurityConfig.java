@@ -92,8 +92,10 @@ public class SecurityConfig {
                                 "/api/v1/auth/refresh",
                                 "/api/v1/email/verify/**"
                         ).permitAll()
-                        // Actuator monitoring endpoints
-                        .requestMatchers("/actuator/**").permitAll()
+                        // Public Actuator health probes only (liveness and readiness)
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        // Restrict all other Actuator endpoints to administrators
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
                         // OpenAPI / Swagger UI endpoints
                         .requestMatchers(
                                 "/swagger-ui/**",
