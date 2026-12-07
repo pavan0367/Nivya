@@ -38,6 +38,14 @@ class HealthControllerTest {
     }
 
     @Test
+    @DisplayName("HEAD /api/v1/health should return 200 OK without body for uptime monitors")
+    void testHealthHeadEndpoint() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head("/api/v1/health"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(""));
+    }
+
+    @Test
     @DisplayName("GET /api/v1/ping should return pong")
     void testPingEndpoint() throws Exception {
         mockMvc.perform(get("/api/v1/ping")

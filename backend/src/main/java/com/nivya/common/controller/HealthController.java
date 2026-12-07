@@ -4,9 +4,11 @@ import com.nivya.common.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.management.ManagementFactory;
@@ -39,6 +41,14 @@ public class HealthController {
         healthInfo.put("uptimeMs", ManagementFactory.getRuntimeMXBean().getUptime());
 
         return ResponseEntity.ok(ApiResponse.success(healthInfo, "Service is operational"));
+    }
+
+    @Operation(summary = "System Health Head Check", description = "Lightweight HEAD probe returning 200 OK with no response body for external uptime monitors")
+    @RequestMapping(value = "/health", method = RequestMethod.HEAD)
+    public ResponseEntity<Void> getHealthHeadStatus() {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .build();
     }
 
     @Operation(summary = "Fast Ping Check", description = "Minimal endpoint for fast connectivity checks")
